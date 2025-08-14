@@ -49,7 +49,7 @@ Sistema integral de reconocimiento facial desarrollado en Flutter que permite la
 
 ### 1. Clonar el Repositorio
 ```bash
-git clone https://github.com/[TU_USUARIO]/comunicaciones3P.git
+git clone https://github.com/Anderlexa/comunicaciones3P.git
 cd comunicaciones3P
 ```
 
