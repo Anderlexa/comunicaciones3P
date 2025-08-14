@@ -1,0 +1,426 @@
+[
+    {
+        "id": "b13e389f6439e401",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "http-in",
+        "type": "http in",
+        "z": "b13e389f6439e401",
+        "name": "HTTP POST /plc",
+        "url": "/plc",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 280,
+        "y": 200,
+        "wires": [
+            [
+                "function-process",
+                "http-response"
+            ]
+        ]
+    },
+    {
+        "id": "function-process",
+        "type": "function",
+        "z": "b13e389f6439e401",
+        "name": "Procesar Valor",
+        "func": "// Extraer el valor del POST\nmsg.payload = parseInt(msg.payload.valor);\n\n// Agregar etiqueta según el valor\nswitch(msg.payload) {\n    case 0:\n        msg.label = \"No reconocido\";\n        break;\n    case 1:\n        msg.label = \"Operador\";\n        break;\n    case 2:\n        msg.label = \"Administrador\";\n        break;\n    default:\n        msg.label = \"Desconocido\";\n}\n\n// Log para debugging\nnode.log(`Reconocimiento: ${msg.label} (${msg.payload})`);\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 200,
+        "wires": [
+            [
+                "debug-output",
+                "72246af705c2909a"
+            ]
+        ]
+    },
+    {
+        "id": "debug-output",
+        "type": "debug",
+        "z": "b13e389f6439e401",
+        "name": "Debug Output",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": true,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 720,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "72246af705c2909a",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "usuario",
+        "name": "usuario",
+        "x": 700,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "http-response",
+        "type": "http response",
+        "z": "b13e389f6439e401",
+        "name": "HTTP Response",
+        "statusCode": "200",
+        "headers": {},
+        "x": 460,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "02e181b4c9cc8fa8",
+        "type": "http in",
+        "z": "b13e389f6439e401",
+        "name": "HTTP POST /plc-params",
+        "url": "/plc-params",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 250,
+        "y": 500,
+        "wires": [
+            [
+                "bb61a84675bd0ae8",
+                "c318963460f573d0"
+            ]
+        ]
+    },
+    {
+        "id": "bb61a84675bd0ae8",
+        "type": "function",
+        "z": "b13e389f6439e401",
+        "name": "Procesar parametros",
+        "func": "// Extraer parámetros del body\nconst velocidadBandaDosificado = msg.payload.velocidadBandaDosificado;\nconst velocidadBandaEntrada = msg.payload.velocidadBandaEntrada;\nconst spAlturaEjeZ = msg.payload.spAlturaEjeZ;\nconst spEjeZ = msg.payload.spEjeZ;\nconst spBandaEntrada = msg.payload.spBandaEntrada;\nconst spTotalBotellas = msg.payload.spTotalBotellas;\nconst spNumBotellasXlote = msg.payload.spNumBotellasXlote;\nconst marcha = msg.payload.marcha === 'true';\nconst paro = msg.payload.paro === 'true';\n\n// Log para debugging\nnode.log(`Parámetros recibidos: velocidadBandaDosificado=${velocidadBandaDosificado}, velocidadBandaEntrada=${velocidadBandaEntrada}, spAlturaEjeZ=${spAlturaEjeZ}, spEjeZ=${spEjeZ}, spBandaEntrada=${spBandaEntrada}, spTotalBotellas=${spTotalBotellas}, spNumBotellasXlote=${spNumBotellasXlote}, marcha=${marcha}, paro=${paro}`);\n\n// Crear mensajes separados para cada variable\nmsg.velocidadBandaDosificado = {\n    variable: \"velocidadBandaDosificado\",\n    valor: parseInt(velocidadBandaDosificado),\n    tipo: \"numero\",\n    unidad: \"rpm\"\n};\n\nmsg.velocidadBandaEntrada = {\n    variable: \"velocidadBandaEntrada\",\n    valor: parseInt(velocidadBandaEntrada),\n    tipo: \"numero\",\n    unidad: \"rpm\"\n};\n\nmsg.spAlturaEjeZ = {\n    variable: \"spAlturaEjeZ\",\n    valor: parseInt(spAlturaEjeZ),\n    tipo: \"numero\",\n    unidad: \"mm\"\n};\n\nmsg.spEjeZ = {\n    variable: \"spEjeZ\",\n    valor: parseFloat(spEjeZ),\n    tipo: \"real\",\n    unidad: \"mm\"\n};\n\nmsg.spBandaEntrada = {\n    variable: \"spBandaEntrada\",\n    valor: parseFloat(spBandaEntrada),\n    tipo: \"real\",\n    unidad: \"rpm\"\n};\n\nmsg.spTotalBotellas = {\n    variable: \"spTotalBotellas\",\n    valor: parseInt(spTotalBotellas),\n    tipo: \"word\",\n    unidad: \"unidades\"\n};\n\nmsg.spNumBotellasXlote = {\n    variable: \"spNumBotellasXlote\",\n    valor: parseInt(spNumBotellasXlote),\n    tipo: \"word\",\n    unidad: \"unidades\"\n};\n\nmsg.marcha = {\n    variable: \"marcha\",\n    valor: marcha,\n    tipo: \"boolean\"\n};\n\nmsg.paro = {\n    variable: \"paro\",\n    valor: paro,\n    tipo: \"boolean\"\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 500,
+        "wires": [
+            [
+                "39690957a62dc7ed",
+                "d0747fb369cd5100"
+            ]
+        ]
+    },
+    {
+        "id": "c318963460f573d0",
+        "type": "http response",
+        "z": "b13e389f6439e401",
+        "name": "HTTP Response",
+        "statusCode": "200",
+        "headers": {},
+        "x": 450,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "39690957a62dc7ed",
+        "type": "debug",
+        "z": "b13e389f6439e401",
+        "name": "Debug Output",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 690,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "d0747fb369cd5100",
+        "type": "function",
+        "z": "b13e389f6439e401",
+        "name": "Separar Variables",
+        "func": "// Crear mensajes separados para cada variable del PLC\nconst velocidadBandaDosificado = parseInt(msg.payload.velocidadBandaDosificado);\nconst velocidadBandaEntrada = parseInt(msg.payload.velocidadBandaEntrada);\nconst spAlturaEjeZ = parseInt(msg.payload.spAlturaEjeZ);\nconst spEjeZ = parseFloat(msg.payload.spEjeZ);\nconst spBandaEntrada = parseFloat(msg.payload.spBandaEntrada);\nconst spTotalBotellas = parseInt(msg.payload.spTotalBotellas);\nconst spNumBotellasXlote = parseInt(msg.payload.spNumBotellasXlote);\nconst marcha = msg.payload.marcha === 'true';\nconst paro = msg.payload.paro === 'true';\n\n// Crear array de mensajes separados\nconst mensajes = [\n    { payload: paro, variable: 'paro' },\n    { payload: marcha, variable: 'marcha' },\n    { payload: velocidadBandaDosificado, variable: 'spBandaEtiquetado' },\n    { payload: spEjeZ, variable: 'spEjeZ' },\n    { payload: spBandaEntrada, variable: 'spBandaEntrada' },\n    { payload: spTotalBotellas, variable: 'spTotalBotellas' },\n    { payload: spNumBotellasXlote, variable: 'spNumBotellasXlote' }\n];\n\n// Log para debugging\nnode.log(`Enviando a PLC: paro=${paro}, marcha=${marcha}, velocidadBandaDosificado=${velocidadBandaDosificado}, spEjeZ=${spEjeZ}, spBandaEntrada=${spBandaEntrada}, spTotalBotellas=${spTotalBotellas}, spNumBotellasXlote=${spNumBotellasXlote}`);\n\nreturn mensajes;",
+        "outputs": 7,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 660,
+        "wires": [
+            [
+                "2a0434fd24997b65",
+                "d1ecd18b251095c2"
+            ],
+            [
+                "635b845f42f462b7"
+            ],
+            [
+                "18a1ab486c6fcbb9"
+            ],
+            [
+                "9933d17ea70652f3"
+            ],
+            [
+                "2db0e1f4928b347c"
+            ],
+            [
+                "76fdc27a1526cb27"
+            ],
+            [
+                "b07dba18e6b28603"
+            ]
+        ]
+    },
+    {
+        "id": "2a0434fd24997b65",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "paro",
+        "name": "paro",
+        "x": 960,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "d1ecd18b251095c2",
+        "type": "debug",
+        "z": "b13e389f6439e401",
+        "name": "PARO VISUALIZACION",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 1150,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "635b845f42f462b7",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "marcha",
+        "name": "marcha",
+        "x": 1150,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "18a1ab486c6fcbb9",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "spBandaEtiquetado",
+        "name": "spBandaEtiquetado",
+        "x": 1180,
+        "y": 1060,
+        "wires": []
+    },
+    {
+        "id": "9933d17ea70652f3",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "spEjeZ",
+        "name": "spEjeZ",
+        "x": 1180,
+        "y": 1140,
+        "wires": []
+    },
+    {
+        "id": "2db0e1f4928b347c",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "spBandaEntrada",
+        "name": "spBandaEntrada",
+        "x": 1180,
+        "y": 1220,
+        "wires": []
+    },
+    {
+        "id": "76fdc27a1526cb27",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "spTotalBotellas",
+        "name": "spTotalBotellas",
+        "x": 1180,
+        "y": 1300,
+        "wires": []
+    },
+    {
+        "id": "b07dba18e6b28603",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "spNumBotellasXlote",
+        "name": "spNumBotellasXlote",
+        "x": 1180,
+        "y": 1380,
+        "wires": []
+    },
+    {
+        "id": "9d03269d41d1920f",
+        "type": "http in",
+        "z": "b13e389f6439e401",
+        "name": "HTTP POST /plc-operator",
+        "url": "/plc-operator",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 230,
+        "y": 1340,
+        "wires": [
+            [
+                "2284e7047f41f482",
+                "e3ab21cad5c08d32"
+            ]
+        ]
+    },
+    {
+        "id": "2284e7047f41f482",
+        "type": "function",
+        "z": "b13e389f6439e401",
+        "name": "Procesar Comandos Operador",
+        "func": "// Extraer comandos del operador\nconst marcha = msg.payload.marcha === 'true';\nconst paro = msg.payload.paro === 'true';\n\n// Log para debugging\nnode.log(`Comandos del operador: marcha=${marcha}, paro=${paro}`);\n\n// Crear mensajes separados para los comandos del operador\nconst mensajes = [\n    { payload: paro, variable: 'paro' },\n    { payload: marcha, variable: 'marcha' }\n];\n\n// Log para debugging\nnode.log(`Enviando comandos del operador a PLC: paro=${paro}, marcha=${marcha}`);\n\nreturn mensajes;",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 1320,
+        "wires": [
+            [
+                "2efe83bfb3d8e4c5"
+            ],
+            [
+                "2000167bebb9cfd1"
+            ]
+        ]
+    },
+    {
+        "id": "e3ab21cad5c08d32",
+        "type": "http response",
+        "z": "b13e389f6439e401",
+        "name": "HTTP Response",
+        "statusCode": "200",
+        "headers": {},
+        "x": 560,
+        "y": 1420,
+        "wires": []
+    },
+    {
+        "id": "2efe83bfb3d8e4c5",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "paro",
+        "name": "paro (operador)",
+        "x": 880,
+        "y": 1400,
+        "wires": []
+    },
+    {
+        "id": "2000167bebb9cfd1",
+        "type": "s7 out",
+        "z": "b13e389f6439e401",
+        "endpoint": "fb17b737e6455dfa",
+        "variable": "marcha",
+        "name": "marcha (operador)",
+        "x": 870,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "fb17b737e6455dfa",
+        "type": "s7 endpoint",
+        "transport": "iso-on-tcp",
+        "address": "192.168.0.1",
+        "port": "102",
+        "rack": "0",
+        "slot": "1",
+        "localtsaphi": "01",
+        "localtsaplo": "00",
+        "remotetsaphi": "01",
+        "remotetsaplo": "00",
+        "connmode": "rack-slot",
+        "adapter": "",
+        "busaddr": 2,
+        "cycletime": "250",
+        "timeout": 2000,
+        "name": "E04_ETIQUETADORA",
+        "vartable": [
+            {
+                "addr": "DB18,WORD0",
+                "name": "usuario"
+            },
+            {
+                "addr": "DB16,X0.3",
+                "name": "paro"
+            },
+            {
+                "addr": "DB16,X0.0",
+                "name": "marcha"
+            },
+            {
+                "addr": "DB13,REAL12",
+                "name": "spBandaEtiquetado"
+            },
+            {
+                "addr": "DB13,REAL8",
+                "name": "spEjeZ"
+            },
+            {
+                "addr": "DB13,REAL58",
+                "name": "spBandaEntrada"
+            },
+            {
+                "addr": "DB13,WORD22",
+                "name": "spTotalBotellas"
+            },
+            {
+                "addr": "DB13,WORD20",
+                "name": "spNumBotellasXlote"
+            }
+        ]
+    },
+    {
+        "id": "157d9d489701c49f",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-s7": "3.1.0"
+        }
+    }
+]
